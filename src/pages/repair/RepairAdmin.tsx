@@ -36,6 +36,7 @@ import type { PublicMember } from "../../store/member"
 import type { UserInfoResponse } from "@logto/browser"
 import { getAvailableEventActions, type EventAction, type IdentityContext } from "./EventAction"
 import { ExportExcelModal } from "./ExportEventDialog"
+import ProvisionMember from "./ProvisionMember"
 import NotificationPreferences from "./NotificationPreferences"
 
 type PublicEvent = components["schemas"]["PublicEvent"]
@@ -606,6 +607,7 @@ export default function App() {
         <div className="text-xl sm:text-2xl font-bold">维修管理</div>
         <div className="flex gap-2 w-full sm:w-auto">
           {token && <NotificationPreferences token={token} />}
+          {token && currentMember && userInfo?.roles?.includes("Repair Admin") && <ProvisionMember token={token} />}
           {userInfo?.roles?.find(v => v.toLowerCase() == "repair admin") && (
             <ExportExcelModal />
           )}
