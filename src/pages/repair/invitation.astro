@@ -1,0 +1,32 @@
+---
+import "../../styles/global.css"
+
+---
+
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>加入 NBTCA 维修队</title>
+  </head>
+  <body>
+
+    <main class="mx-auto my-16 max-w-md space-y-5 px-4">
+      <h1 class="text-2xl font-bold">填写维修成员资料</h1>
+      <p id="invitation-status" role="status">正在读取邀请…</p>
+      <button id="invitation-login" hidden class="text-primary underline">使用受邀邮箱登录</button>
+      <form id="invitation-form" hidden>
+        <div class="flex flex-col gap-4">
+          <label>学号<input class="block w-full rounded-lg border p-2" name="memberId" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" /></label>
+          <label>姓名<input class="block w-full rounded-lg border p-2" name="name" required maxlength="20" /></label>
+          <label>专业班级<input class="block w-full rounded-lg border p-2" name="section" required maxlength="20" /></label>
+          <button type="submit" class="rounded-lg bg-primary p-2 text-white">提交并加入维修队</button>
+        </div>
+      </form>
+      <a id="invitation-success" hidden class="text-primary underline" href="/repair/admin">进入维修面板</a>
+    </main>
+
+    <script src="../../utils/repairInvitation.ts"></script>
+  </body>
+</html>

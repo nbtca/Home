@@ -36,6 +36,7 @@ import type { PublicMember } from "../../store/member"
 import type { UserInfoResponse } from "@logto/browser"
 import { getAvailableEventActions, type EventAction, type IdentityContext } from "./EventAction"
 import { ExportExcelModal } from "./ExportEventDialog"
+import ProvisionMember from "./ProvisionMember"
 import NotificationPreferences from "./NotificationPreferences"
 
 type PublicEvent = components["schemas"]["PublicEvent"]
@@ -275,10 +276,12 @@ export default function App() {
         window.location.href = `/repair/login-hint?redirectUrl=${adminPath}`
         return
       }
-      const res = await makeLogtoClient().getIdTokenClaims()
+      const claims = await makeLogtoClient().getIdTokenClaims()
+      // The member may have accepted an invitation since this ID token was issued.
+      const res = validateRepairRole(claims.roles ?? []) ? claims : await makeLogtoClient().fetchUserInfo()
       const token = await makeLogtoClient().getAccessToken()
       setToken(token)
-      const hasRole = validateRepairRole(res.roles)
+      const hasRole = validateRepairRole(res.roles ?? [])
       if (!hasRole) {
         window.location.href = `/repair/login-hint?redirectUrl=${adminPath}&reason=no-role`
         return
@@ -606,6 +609,7 @@ export default function App() {
         <div className="text-xl sm:text-2xl font-bold">维修管理</div>
         <div className="flex gap-2 w-full sm:w-auto">
           {token && <NotificationPreferences token={token} />}
+          {token && currentMember && userInfo?.roles?.includes("Repair Admin") && <ProvisionMember token={token} />}
           {userInfo?.roles?.find(v => v.toLowerCase() == "repair admin") && (
             <ExportExcelModal />
           )}
