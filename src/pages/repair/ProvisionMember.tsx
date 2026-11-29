@@ -26,7 +26,6 @@ export default function ProvisionMember({ token }: { token: string }) {
         method: "PUT",
         headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          logtoId: value("logtoId"),
           email: value("email"),
           name: value("name"),
           section: value("section"),
@@ -56,7 +55,6 @@ export default function ProvisionMember({ token }: { token: string }) {
           <form onSubmit={submit}>
             <ModalHeader>开通维修成员</ModalHeader>
             <ModalBody>
-              <Input label="Logto 用户 ID" name="logtoId" isRequired pattern="[A-Za-z0-9_\-]{1,50}" />
               <Input label="账号主邮箱" name="email" type="email" isRequired />
               <Input label="学号" name="memberId" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} isRequired />
               <Input label="姓名" name="name" maxLength={20} isRequired />
