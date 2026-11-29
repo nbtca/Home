@@ -7,8 +7,8 @@ author:
   name: "小明"
   url: "https://blog.m1ng.space/"
 cover:
-  url: ./_assets/conventional-commits.png
-  alt: "One-Dark 极简暗黑 Git 分支与提交节点 4K 壁纸"
+  url: "https://nbtca.space/images/posts/conventional-commits/cover.webp"
+  alt: "深灰背景中央的红色 Git 标志"
 tags: ["Git", "规范", "工程化", "指南"]
 ---
 
@@ -71,7 +71,7 @@ git log --grep="^fix(auth)" --oneline
 
 在利用 [git-bisect](https://git-scm.com/docs/git-bisect) 进行二分查找定位引入故障的提交时，遵循[原子化提交（Atomic Commit）](https://en.wikipedia.org/wiki/Atomic_commit)和约定式命名的提交记录能够直接揭示每次变动的边界。排查人员定位到故障点时，无需重新分析上下文即可获知变动的目标范围与动机。
 
-### 2.3 将发布流程转化为确定性状态机
+### 2.3 让发布流程可以自动完成
 
 传统软件开发流程中，软件发布往往是一项高耗时且易出错的繁琐任务：
 1. 负责人人工查阅两次 [Git Tag](https://git-scm.com/book/en/v2/Git-Basics-Tagging) 之间的变更列表。
@@ -79,12 +79,12 @@ git log --grep="^fix(auth)" --oneline
 3. 手动排版编写 `CHANGELOG.md`。
 4. 凭经验主观决定应该递增主版本号、次版本号还是修订号。
 
-引入约定式提交后，整个发布流程可以完全交由 CI 流水线抽象为[确定性有限状态机（Deterministic Finite State Machine）](https://en.wikipedia.org/wiki/Deterministic_finite_automaton)：
+引入约定式提交后，同样的提交历史总会得到同样的版本号和变更日志，整个发布流程可以交给 CI 流水线自动完成：
 
 ```text
 [Git Commit History]
         │
-        ▼ (抽象语法树 AST 解析)
+        ▼ (按规范语法解析提交信息)
 [语义化版本分析器]
    ├── 检测到 BREAKING CHANGE ──> 触发 MAJOR 升级 (x.0.0)
    ├── 检测到 feat 提交       ──> 触发 MINOR 升级 (0.x.0)
@@ -115,15 +115,14 @@ git log --grep="^fix(auth)" --oneline
 Header 是提交信息中必须包含的部分，单行展现核心变更：
 
 1. **Type（类型，必须）**：
-   - 必须为小写名词，明确代码变动的技术属性（如 `feat`、`fix`）。
+   - 一个名词，说明代码变动的类别（如 `feat`、`fix`）。规范要求工具不区分大小写，但建议团队统一使用小写，[commitlint 的默认配置](https://github.com/conventional-changelog/commitlint/tree/master/%40commitlint/config-conventional)也只接受小写。
 2. **Scope（影响范围，可选）**：
    - 位于 Type 之后，由英文小括号包裹，用于限定变更的代码库边界（例如：`feat(api): ...`）。
 3. **分隔符（必须）**：
    - Type（或闭合的小括号）之后**必须紧跟一个英文半角冒号 `:` 与一个半角空格**。
 4. **Description（描述，必须）**：
    - 紧随冒号与空格之后，提供简明扼要的代码变动总结。
-   - 必须使用祈使语气和现在时态（例如使用 `add` 而非 `added` 或 `adds`）。
-   - 首字母推荐小写，结尾**不得添加句号**。
+   - 规范本身没有限定写法。社区惯例是使用祈使语气和现在时态（例如使用 `add` 而非 `added` 或 `adds`），首字母小写，结尾不加句号。commitlint 的默认配置会拒绝结尾的句号和首字母大写的描述。
 
 ### 3.2 正文（Body，可选）
 
@@ -134,18 +133,18 @@ Header 是提交信息中必须包含的部分，单行展现核心变更：
 ### 3.3 页脚（Footer，可选）
 
 - 位于 Body（若无 Body 则位于 Header）之后，之间**必须保留至少一行空行**。
-- 遵循特定键值格式：`<token>: <value>` 或 `<token> #<value>`。其中 Token 必须使用破折号连接或全大写字符（如 `Refs: #123`、`Co-authored-by: user <user@example.com>`，参考 [Git Trailers 规范](https://git-scm.com/docs/git-interpret-trailers)）。
+- 遵循特定键值格式：`<token>: <value>` 或 `<token> #<value>`。其中 Token 内部的空格必须换成连字符 `-`（如 `Refs: #123`、`Co-authored-by: user <user@example.com>`，参考 [Git Trailers 规范](https://git-scm.com/docs/git-interpret-trailers)）。唯一的例外是 `BREAKING CHANGE`，它可以带空格，并且必须全大写，`BREAKING-CHANGE` 与它等价。
 - 用于标记问题追踪系统编号或破坏性变更。
 
 ### 3.4 破坏性变更（Breaking Change）语法规则
 
 当代码改动破坏了[向后兼容性（Backward Compatibility）](https://en.wikipedia.org/wiki/Backward_compatibility)时，必须显式声明破坏性变更，支持以下两种书写形式：
 
-1. **感叹号标记法（推荐）**：在 Header 的 Type/Scope 之后、冒号之前添加感叹号 `!`：
+1. **感叹号标记法**：在 Header 的 Type/Scope 之后、冒号之前添加感叹号 `!`：
    ```text
    feat(runtime)!: drop support for Node.js 16
    ```
-2. **Footer 标记法**：在 Footer 的 Token 中使用 `BREAKING CHANGE:`：
+2. **Footer 标记法**：在 Footer 的 Token 中使用 `BREAKING CHANGE:`。两种写法可以同时使用，规范没有偏好：
    ```text
    refactor: simplify authentication interface
 
@@ -219,9 +218,9 @@ Header 是提交信息中必须包含的部分，单行展现核心变更：
   fix:fixed the calculation bug.
   ```
 - **问题分析**：
-  1. 冒号之后缺少半角空格。
-  2. 使用了过去式 `fixed` 而非祈使句现在时 `fix`。
-  3. 尾部包含了多余的句号。
+  1. 冒号之后缺少半角空格，违反了规范。
+  2. 使用了过去式 `fixed` 而非祈使句现在时 `fix`，不符合社区惯例。
+  3. 尾部包含了多余的句号，commitlint 默认配置会拒绝。
 - **纠正**：
   ```text
   fix(calculator): resolve floating point rounding error
@@ -266,46 +265,28 @@ Header 是提交信息中必须包含的部分，单行展现核心变更：
    yarn add --dev @commitlint/cli @commitlint/config-conventional husky
    ```
 
-2. **创建配置文件（commitlint.config.js）**：
-   参考 [commitlint 配置文档](https://commitlint.js.org/reference/configuration.html)：
+2. **创建配置文件（commitlint.config.mjs）**：
+   参考 [commitlint 配置文档](https://commitlint.js.org/reference/configuration.html)。`@commitlint/config-conventional` 已经内置了第 5 节列出的全部类型（另加 `revert`）、小写类型和不加句号等规则，直接继承即可：
    ```javascript
-   module.exports = {
+   export default {
      extends: ['@commitlint/config-conventional'],
-     rules: {
-       'type-enum': [
-         2,
-         'always',
-         [
-           'feat',
-           'fix',
-           'docs',
-           'style',
-           'refactor',
-           'perf',
-           'test',
-           'build',
-           'ci',
-           'chore'
-         ]
-       ],
-       'subject-case': [2, 'never', ['upper-case']],
-     },
    };
    ```
 
-3. **配置 Git 钩子拦截（基于 [Husky](https://typicode.github.io/husky/)）**：
+3. **配置 Git 钩子拦截（基于 [Husky](https://typicode.github.io/husky/) v9）**：
    ```bash
-   yarn husky install
-   yarn husky add .husky/commit-msg 'yarn commitlint --edit "$1"'
+   yarn husky init
+   echo 'yarn commitlint --edit "$1"' > .husky/commit-msg
    ```
+   `husky install` 和 `husky add` 是 v8 及更早版本的命令，v9 已不再使用。
 
 配置生效后，若输入不合规的提交信息（如 `git commit -m "update"`），Git 将在本地中断提交流程并输出具体的语法错误信息，阻止脏记录入库。
 
 ### 7.2 变更日志生成与自动发布：semantic-release
 
-在 CI/CD 阶段，借助 [semantic-release](https://semantic-release.gitbook.io/) 或 [standard-version](https://github.com/conventional-changelog/standard-version) 等工具，可以基于主分支的约定式提交记录执行无人工干预的自动化版本发布：
+在 CI/CD 阶段，借助 [semantic-release](https://semantic-release.gitbook.io/) 或 [release-please](https://github.com/googleapis/release-please) 等工具，可以基于主分支的约定式提交记录执行无人工干预的自动化版本发布：
 
-1. [抽象语法树（AST）分析器](https://en.wikipedia.org/wiki/Abstract_syntax_tree)扫描上一个 Git Tag 之后的新提交。
+1. 解析上一个 Git Tag 之后的所有提交信息。
 2. 依据 `feat`、`fix`、`BREAKING CHANGE` 推导出符合 SemVer 规则的新版本号。
 3. 按照内置模版提取变更摘要，自动向 `CHANGELOG.md` 追加内容。
 4. 打上对应的 Git Tag，并触发后续的打包构建与发布流水线（如推送到 [npm 官方仓库](https://www.npmjs.com/) 或 GitHub Releases）。
