@@ -133,14 +133,14 @@ const code: RehypePlugin = () => (tree) => {
 const body: RehypePlugin = () => (tree) => {
   for (let i = 0; i < tree.children.length; i++) {
     const node = tree.children[i]
-    if (node.type === "element" && ["p", "h1", "h2", "h3", "h4", "h5", "h6", "table"].includes(node.tagName)) {
+    if (node.type === "element" && ["p", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "table"].includes(node.tagName)) {
       let next = tree.children[i + 1]
       const nodes = [node]
       while (next && !["figure"].includes(next.tagName) && (next.type as string) != "raw") {
         nodes.push(next)
         next = tree.children[tree.children.indexOf(next) + 1]
       }
-      if (nodes.length > 1) {
+      if (nodes.length > 1 || node.tagName === "blockquote") {
         // rename label
         nodes.forEach((node) => {
           if (node.tagName === "p") {
