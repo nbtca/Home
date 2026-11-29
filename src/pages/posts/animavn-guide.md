@@ -5,7 +5,7 @@ pubDate: 2026-11-29
 description: "从玩家人设、角色卡和模型连接开始，把 AI 角色扮演变成有立绘、配音和场景变化的视觉小说。"
 author: "电信264李闯，我心予斯卡蒂"
 cover:
-  url: "../../../public/images/posts/animavn/2026-11-29-03-32-28.png"
+  url: "https://nbtca.space/images/posts/animavn/card-editor-assets.webp"
   alt: "AnimaVN 卡编辑器中的立绘与场景素材"
 tags: ["指南", "AnimaVN", "AI", "视觉小说"]
 ---
@@ -47,7 +47,7 @@ AnimaVN 是一个 AI 驱动的视觉小说引擎。它试图将传统 AI 角色�
 
 ## 3. 核心功能介绍
 
-![调试台总览](/images/posts/animavn/2026-11-29-02-28-26.png)
+![调试台总览](/images/posts/animavn/console.webp)
 
 第一次打开是不是有点懵？我当时也一样。我们先从顶部这一栏看起。
 
@@ -59,7 +59,7 @@ AnimaVN 是一个 AI 驱动的视觉小说引擎。它试图将传统 AI 角色�
 
 ### 3.3 玩家
 
-![玩家人设面板](/images/posts/animavn/2026-11-29-02-38-19.png)
+![玩家人设面板](/images/posts/animavn/persona.webp)
 
 「玩家人设」用于告诉 AI 你在故事里是谁、长什么样，以及你和角色是什么关系。
 
@@ -83,7 +83,7 @@ AnimaVN 是一个 AI 驱动的视觉小说引擎。它试图将传统 AI 角色�
 
 ### 3.4 设置
 
-![设置面板](/images/posts/animavn/2026-11-29-02-47-54.png)
+![设置面板](/images/posts/animavn/settings.webp)
 
 设置分为聊天、宏和世界书三部分，分别用于调整阅读和输入体验、在提示词中自动填入信息，以及控制哪些背景资料会发送给 AI。
 
@@ -129,7 +129,7 @@ AnimaVN 是一个 AI 驱动的视觉小说引擎。它试图将传统 AI 角色�
 
 ### 3.5 插件
 
-![插件面板](/images/posts/animavn/2026-11-29-02-48-27.png)
+![插件面板](/images/posts/animavn/plugins.webp)
 
 插件用于配置立绘、语音、背景、背景音乐和 CG 等视觉小说功能，以及这些功能需要的提示词和辅助服务。部分功能需要先给角色绑定对应素材，或配置可用的服务连接。
 
@@ -398,7 +398,7 @@ API 连接页也会显示 Jev 的密钥配置状态。Jev 用于判断回复中�
 
 ### 3.8 角色卡
 
-![角色卡列表](/images/posts/animavn/2026-11-29-03-18-04.png)
+![角色卡列表](/images/posts/animavn/card-list.webp)
 
 角色卡用来定义 AI 在故事中扮演的角色，包括她是谁、平时怎么说话、故事从哪里开始，以及在视觉小说里使用哪些素材。角色卡描述的是 AI 扮演的人物，玩家人设描述的是你在故事中的身份。
 
@@ -415,7 +415,7 @@ API 连接页也会显示 Jev 的密钥配置状态。Jev 用于判断回复中�
 
 #### 3.8.2 开场白
 
-![角色卡开场白](/images/posts/animavn/2026-11-29-03-24-55.png)
+![角色卡开场白](/images/posts/animavn/first-message.webp)
 
 开场白是新建对话时角色发出的第一条消息，可以同时写入场景、动作和台词。
 
@@ -453,7 +453,7 @@ API 连接页也会显示 Jev 的密钥配置状态。Jev 用于判断回复中�
 
 「资料」页可以编辑角色设定、开场白和创作者信息。左侧目录会标出哪些字段参与提示词组装，哪些用于开场或给玩家阅读。
 
-![卡编辑器的资料页](/images/posts/animavn/2026-11-29-03-33-08.png)
+![卡编辑器的资料页](/images/posts/animavn/card-editor-profile.webp)
 
 | 功能 | 作用 |
 | --- | --- |
@@ -482,7 +482,7 @@ API 连接页也会显示 Jev 的密钥配置状态。Jev 用于判断回复中�
 
 切换到「素材」页，可以为正在编辑的角色卡选择视觉小说模式使用的素材。
 
-![卡编辑器的素材页](/images/posts/animavn/2026-11-29-03-32-28.png)
+![卡编辑器的素材页](/images/posts/animavn/card-editor-assets.webp)
 
 | 功能 | 作用 |
 | --- | --- |
@@ -514,7 +514,7 @@ AnimaVN 的浏览器端负责组装提示词和呈现视觉小说画面。后端
 | 语音合成 | GPT-SoVITS 等 |
 | 视觉小说演出 | 自定义前端模块 |
 
-![AnimaVN 从玩家输入到剧情演出的流程](/images/posts/animavn/architecture.png)
+![AnimaVN 从玩家输入到剧情演出的流程](/images/posts/animavn/architecture.webp)
 
 一次对话开始后，浏览器会把玩家输入、角色卡、预设、世界书和相关对话历史组装成提示词，再交给后端请求模型。收到回复后，前端显示剧情，并按标签和素材配置切换立绘、背景、音乐或 CG。启用语音时，前端还会通过后端请求合成并播放台词。
 
