@@ -17,30 +17,25 @@ export default function ProvisionMember({ token }: { token: string }) {
     if (saving) return
     const form = event.currentTarget
     const fields = new FormData(form)
-    const value = (key: string) => String(fields.get(key) ?? "").trim()
-    const memberId = value("memberId")
+    const email = String(fields.get("email") ?? "").trim()
     setSaving(true)
     setMessage("")
     try {
-      const response = await fetch(`${saturdayApiBaseUrl}/members/${encodeURIComponent(memberId)}/provision`, {
-        method: "PUT",
+      const response = await fetch(`${saturdayApiBaseUrl}/member-invitations`, {
+        method: "POST",
         headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: value("email"),
-          name: value("name"),
-          section: value("section"),
-        }),
+        body: JSON.stringify({ email }),
       })
       const result = await response.json()
-      if (!response.ok || result !== memberId) {
-        setMessage(result?.detail || "未能确认开通结果，请核对资料后重试。")
+      if (!response.ok || result !== email) {
+        setMessage(result?.detail || "未能确认邀请已发送，请重试。")
         return
       }
-      setMessage(`已开通学号 ${memberId} 的维修成员权限。`)
+      setMessage(`邀请邮件已发送至 ${email}。`)
       form.reset()
     }
     catch {
-      setMessage("未收到有效的开通结果，可使用相同资料重试。")
+      setMessage("未收到发送结果，可重新发送邀请。")
     }
     finally {
       setSaving(false)
@@ -49,21 +44,18 @@ export default function ProvisionMember({ token }: { token: string }) {
 
   return (
     <>
-      <Button onPress={openForm}>开通维修成员</Button>
+      <Button onPress={openForm}>邀请维修成员</Button>
       <Modal isOpen={open} onClose={() => !saving && setOpen(false)} isDismissable={!saving}>
         <ModalContent>
           <form onSubmit={submit}>
-            <ModalHeader>开通维修成员</ModalHeader>
+            <ModalHeader>邀请维修成员</ModalHeader>
             <ModalBody>
-              <Input label="账号主邮箱" name="email" type="email" isRequired />
-              <Input label="学号" name="memberId" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} isRequired />
-              <Input label="姓名" name="name" maxLength={20} isRequired />
-              <Input label="专业班级" name="section" maxLength={20} isRequired />
+              <Input label="受邀人邮箱" name="email" type="email" isRequired />
               {message && <p role="status">{message}</p>}
             </ModalBody>
             <ModalFooter>
               <Button variant="light" isDisabled={saving} onPress={() => setOpen(false)}>关闭</Button>
-              <Button color="primary" type="submit" isLoading={saving}>确认开通</Button>
+              <Button color="primary" type="submit" isLoading={saving}>发送邀请邮件</Button>
             </ModalFooter>
           </form>
         </ModalContent>
