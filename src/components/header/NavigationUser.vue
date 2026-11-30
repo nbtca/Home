@@ -15,7 +15,7 @@ const onSignIn = async () => {
 }
 
 const onGoToAccountManage = async () => {
-  window.open("https://myid.app.nbtca.space/account/aboutme", "_blank")
+  window.open("https://auth.app.nbtca.space/account", "_blank")
 }
 
 const onSignOut = async () => {
