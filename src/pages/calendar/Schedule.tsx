@@ -377,8 +377,8 @@ export default function Schedule() {
                     </svg>
                   </Button>
                 </DropdownTrigger>
-                <DropdownMenu aria-label="日历订阅">
-                  <DropdownItem key="school" href={`${CA_ICAL_WEBCAL_URL}/school.ics`}>
+                <DropdownMenu aria-label="日历订阅" onAction={() => window.location.assign(`${CA_ICAL_WEBCAL_URL}/school.ics`)}>
+                  <DropdownItem key="school">
                     订阅校历
                   </DropdownItem>
                 </DropdownMenu>
