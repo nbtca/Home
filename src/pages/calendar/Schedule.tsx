@@ -7,6 +7,8 @@ import { today, getLocalTimeZone } from "@internationalized/date"
 import "dayjs/locale/zh-cn"
 import { CA_PUBLIC_ICAL_URL } from "../../consts"
 
+const CA_ICAL_WEBCAL_URL = CA_PUBLIC_ICAL_URL.replace(/^https:/, "webcal:")
+
 dayjs.locale("zh-cn")
 
 type ScheduleEvent = {
@@ -364,15 +366,19 @@ export default function Schedule() {
           className="my-4 items-center"
           endContent={(
             <ButtonGroup size="sm" variant="flat">
-              <Button as={Link} href="webcal://ical.nbtca.space/events.ics" aria-label="订阅协会日程" showAnchorIcon>
+              <Button as={Link} href={`${CA_ICAL_WEBCAL_URL}/events.ics`} aria-label="订阅协会日程" showAnchorIcon>
                 订阅
               </Button>
               <Dropdown placement="bottom-end">
                 <DropdownTrigger>
-                  <Button isIconOnly aria-label="更多订阅选项">▾</Button>
+                  <Button isIconOnly aria-label="更多订阅选项">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="size-4">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                    </svg>
+                  </Button>
                 </DropdownTrigger>
                 <DropdownMenu aria-label="日历订阅">
-                  <DropdownItem key="school" href="webcal://ical.nbtca.space/school.ics">
+                  <DropdownItem key="school" href={`${CA_ICAL_WEBCAL_URL}/school.ics`}>
                     订阅校历
                   </DropdownItem>
                 </DropdownMenu>
