@@ -1,7 +1,10 @@
 export const od = {
   name: "陈正浩",
   age: 22,
+  end: "2026-12-04T00:00:00+08:00",
 }
+
+export const isBirthdayOver = (now = Date.now()) => now >= Date.parse(od.end)
 
 // Seconds into public/od/messages.m4a, measured from the recording.
 export const tape = {

@@ -4,6 +4,7 @@ import Tile from "../layouts/Tile.astro"
 import MoreTile from "../layouts/MoreTile.astro"
 import RepairDayBanner from "../components/RepairDayBanner.astro"
 import OdTribute from "../components/OdTribute.astro"
+import { od, isBirthdayOver } from "../od"
 const allPosts = Object.values(import.meta.glob("../pages/posts/*.md", { eager: true }))
 const Blogs = Object.values(import.meta.glob("../pages/posts/blogs/**/*.md", { eager: true }))
 allPosts.sort((a, b) => {
@@ -23,7 +24,7 @@ Blogs.sort(
 ---
 
   <BaseLayout>
-    <OdTribute href="/od#machine" />
+    {!isBirthdayOver() && <OdTribute id="od-banner" data-end={od.end} href="/od#machine" />}
     <RepairDayBanner />
     <section class="every-day-feed">
       <div class="section-content pt-12">
@@ -140,3 +141,12 @@ Blogs.sort(
     })
     </script>
   </BaseLayout>
+
+<script>
+  const banner = document.getElementById("od-banner")
+  if (banner) {
+    const left = Date.parse(banner.dataset.end!) - Date.now()
+    if (left <= 0) banner.remove()
+    else setTimeout(() => banner.remove(), Math.min(left, 2 ** 31 - 1))
+  }
+</script>
