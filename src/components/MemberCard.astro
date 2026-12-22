@@ -3,7 +3,7 @@
 // all pages through the use of the <BaseHead /> component.
 import type { PublicMember } from "../store/member"
 import "../styles/global.css"
-const { member } = Astro.props as { member: PublicMember }
+const { member } = Astro.props as { member: Omit<PublicMember, "avatar"> & { link?: string, avatar?: string | Promise<{ default: ImageMetadata }> } }
 const avatar = member.avatar;
 ---
 
@@ -49,7 +49,7 @@ const avatar = member.avatar;
       </div>
       <div class="h-16">
         <div class="text-lg">{member.alias}</div>
-        <div class="text-sm mt-0.5">{member.profile}</div>
+        <div class="text-sm mt-0.5">{member.bio}</div>
       </div>
     </div>
   </a>

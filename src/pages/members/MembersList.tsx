@@ -14,17 +14,18 @@ export default function MembersList() {
   const fetchMembers = async () => {
     try {
       setLoading(true)
-      const { data, error: apiError } = await saturdayClient.GET("/members", { params: { query: { limit: 500 } } })
-
-      if (apiError) {
-        setError("Failed to fetch members")
-        console.error("Error fetching members:", apiError)
-        return
+      const rows: PublicMember[] = []
+      const limit = 100
+      const more = true
+      while (more) {
+        const { data, error: apiError } = await saturdayClient.GET("/members", { params: { query: { limit, offset: rows.length } } })
+        if (apiError || !data) {
+          setError("Failed to fetch members")
+          return
+        }
+        rows.push(...data)
       }
-
-      if (data) {
-        setMembers(data)
-      }
+      setMembers(rows)
     }
     catch (error) {
       setError("Failed to fetch members")

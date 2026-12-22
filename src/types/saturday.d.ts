@@ -293,23 +293,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  "/member-invitations/accept/{MemberId}": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    /** Accept a repair team invitation */
-    put: operations["provision-repair-member"]
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   "/member/activate": {
     parameters: {
       query?: never
@@ -493,8 +476,8 @@ export interface paths {
     /** Get a public member by page */
     get: operations["get-public-member-by-page"]
     put?: never
-    /** Create multiple members */
-    post: operations["create-members"]
+    /** Create member */
+    post: operations["create-member"]
     delete?: never
     options?: never
     head?: never
@@ -518,7 +501,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  "/members/{MemberId}": {
+  "/members/{userId}": {
     parameters: {
       query?: never
       header?: never
@@ -528,8 +511,7 @@ export interface paths {
     /** Get a public member by id */
     get: operations["get-public-member"]
     put?: never
-    /** Create member */
-    post: operations["create-member"]
+    post?: never
     delete: operations["delete-membership"]
     options?: never
     head?: never
@@ -537,7 +519,7 @@ export interface paths {
     patch: operations["update-member-basic"]
     trace?: never
   }
-  "/members/{MemberId}/restore": {
+  "/members/{userId}/restore": {
     parameters: {
       query?: never
       header?: never
@@ -593,11 +575,10 @@ export interface components {
              * @example https://api.nbtca.space/schemas/ActivateMemberRequest.json
              */
       readonly $schema?: string
-      MemberId: string
-      alias: string
-      phone: string
-      profile: string
-      qq: string
+      alias?: string
+      bio?: string
+      phone?: string
+      qq?: string
     }
     "AlterCommitEventInputBody": {
       /**
@@ -660,16 +641,13 @@ export interface components {
              * @example https://api.nbtca.space/schemas/CreateMemberRequest.json
              */
       readonly $schema?: string
-      alias: string
-      avatar: string
-      logtoId: string
-      memberId: string
       name: string
-      phone: string
-      profile: string
-      qq: string
-      role: string
+      /** @enum {string} */
+      role: "member" | "admin"
       section: string
+      studentId: string
+      /** Format: uuid */
+      userId: string
     }
     "CreateMemberTokenResponse": {
       /**
@@ -680,20 +658,20 @@ export interface components {
       readonly $schema?: string
       alias: string
       avatar: string
+      bio: string
       /** Format: date-time */
       deletedAt?: string
       gmtCreate: string
       gmtModified: string
       /** Format: int64 */
       joinYear?: number
-      memberId: string
       name: string
       notificationPreferences: components["schemas"]["NotificationPreferences"]
       phone: string
-      profile: string
       qq: string
       role: string
       section: string
+      studentId: string
       token: string
       userId: string
       visibility: string
@@ -752,6 +730,7 @@ export interface components {
              * @example https://api.nbtca.space/schemas/Event.json
              */
       readonly $schema?: string
+      assignee: components["schemas"]["PublicMember"]
       closedBy: components["schemas"]["PublicMember"]
       /** Format: int64 */
       eventId: number
@@ -762,7 +741,6 @@ export interface components {
       /** Format: uuid */
       id: string
       logs: components["schemas"]["EventLog"][] | null
-      member: components["schemas"]["PublicMember"]
       model: string
       /** Format: int64 */
       number: number
@@ -807,20 +785,20 @@ export interface components {
       readonly $schema?: string
       alias: string
       avatar: string
+      bio: string
       /** Format: date-time */
       deletedAt?: string
       gmtCreate: string
       gmtModified: string
       /** Format: int64 */
       joinYear?: number
-      memberId: string
       name: string
       notificationPreferences: components["schemas"]["NotificationPreferences"]
       phone: string
-      profile: string
       qq: string
       role: string
       section: string
+      studentId: string
       userId: string
       visibility: string
     }
@@ -852,17 +830,6 @@ export interface components {
              */
       message: string
     }
-    "ProvisionMemberInputBody": {
-      /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/ProvisionMemberInputBody.json
-             */
-      readonly $schema?: string
-      invitation: string
-      name: string
-      section: string
-    }
     "PublicEvent": {
       /**
              * Format: uri
@@ -886,7 +853,6 @@ export interface components {
       isAssignee: boolean
       isOwner: boolean
       logs: components["schemas"]["EventLog"][] | null
-      member: components["schemas"]["PublicMember"]
       model: string
       /** Format: int64 */
       number: number
@@ -904,13 +870,10 @@ export interface components {
       alias: string
       avatar: string
       bio: string
-      gmtCreate: string
-      gmtModified: string
       /** Format: int64 */
       joinYear?: number
-      memberId: string
-      profile: string
       role: string
+      /** Format: uuid */
       userId: string
     }
     "RepairContact": {
@@ -954,10 +917,12 @@ export interface components {
              * @example https://api.nbtca.space/schemas/UpdateMemberBasicRequest.json
              */
       readonly $schema?: string
-      memberId: string
-      name: string
-      role: string
-      section: string
+      /** Format: int64 */
+      joinYear?: number
+      name?: string
+      /** @enum {string} */
+      role?: "member" | "admin" | "member_inactive" | "admin_inactive"
+      section?: string
     }
     "UpdateMemberRequest": {
       /**
@@ -966,12 +931,8 @@ export interface components {
              * @example https://api.nbtca.space/schemas/UpdateMemberRequest.json
              */
       readonly $schema?: string
-      MemberId: string
-      alias: string
-      avatar: string
-      phone: string
-      profile: string
-      qq: string
+      phone?: string
+      qq?: string
       /** @enum {string} */
       visibility?: "public" | "members" | "private"
     }
@@ -1404,8 +1365,6 @@ export interface operations {
         status?: string[] | null
         order?: string
         assigneeId?: string
-        /** @description Only events assigned to this member */
-        memberId?: string
       }
       header?: never
       path?: never
@@ -1902,49 +1861,6 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
-      }
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ErrorModel"]
-        }
-      }
-    }
-  }
-  "provision-repair-member": {
-    parameters: {
-      query?: never
-      header?: {
-        /** @description Bearer token or JWT token */
-        Authorization?: string
-      }
-      path: {
-        MemberId: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ProvisionMemberInputBody"]
-      }
-    }
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          "X-Limit"?: number | null
-          "X-Offset"?: number | null
-          "X-Page"?: number | null
-          "X-Total-Count"?: number | null
-          "X-Total-Pages"?: number | null
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": string
-        }
       }
       /** @description Error */
       default: {
@@ -2568,7 +2484,7 @@ export interface operations {
       }
     }
   }
-  "create-members": {
+  "create-member": {
     parameters: {
       query?: never
       header?: {
@@ -2580,7 +2496,7 @@ export interface operations {
     }
     requestBody: {
       content: {
-        "application/json": components["schemas"]["CreateMemberRequest"][] | null
+        "application/json": components["schemas"]["CreateMemberRequest"]
       }
     }
     responses: {
@@ -2595,7 +2511,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          "application/json": components["schemas"]["Member"][] | null
+          "application/json": components["schemas"]["Member"]
         }
       }
       /** @description Error */
@@ -2662,8 +2578,7 @@ export interface operations {
       query?: never
       header?: never
       path: {
-        /** @description User UUID or legacy student number */
-        MemberId: string
+        userId: string
       }
       cookie?: never
     }
@@ -2694,53 +2609,6 @@ export interface operations {
       }
     }
   }
-  "create-member": {
-    parameters: {
-      query?: never
-      header?: {
-        /** @description Bearer token or JWT token */
-        Authorization?: string
-      }
-      path: {
-        /**
-                 * @description Member ID
-                 * @example 2333333333
-                 */
-        MemberId: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateMemberRequest"]
-      }
-    }
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          "X-Limit"?: number | null
-          "X-Offset"?: number | null
-          "X-Page"?: number | null
-          "X-Total-Count"?: number | null
-          "X-Total-Pages"?: number | null
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": components["schemas"]["Member"]
-        }
-      }
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ErrorModel"]
-        }
-      }
-    }
-  }
   "delete-membership": {
     parameters: {
       query?: never
@@ -2749,7 +2617,7 @@ export interface operations {
         Authorization?: string
       }
       path: {
-        MemberId: string
+        userId: string
       }
       cookie?: never
     }
@@ -2781,11 +2649,7 @@ export interface operations {
         Authorization?: string
       }
       path: {
-        /**
-                 * @description Member ID
-                 * @example 2333333333
-                 */
-        MemberId: string
+        userId: string
       }
       cookie?: never
     }
@@ -2828,7 +2692,7 @@ export interface operations {
         Authorization?: string
       }
       path: {
-        MemberId: string
+        userId: string
       }
       cookie?: never
     }
