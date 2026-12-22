@@ -1,19 +1,14 @@
 import type { UserInfoResponse } from "@logto/browser"
-import type { PublicMember } from "../../store/member"
+import type { components } from "../../types/saturday"
 import { EventStatus, type PublicEvent, type RepairEvent } from "../../types/event"
 import { saturdayClient } from "../../utils/client"
 import { Button, Form, Select, SelectItem, Textarea } from "@heroui/react"
 import { useEffect, useState } from "react"
 
 export type IdentityContext = {
-  member: PublicMember
+  member: components["schemas"]["Member"]
   userInfo: UserInfoResponse
   token: string
-}
-
-enum RepairRole {
-  repairAdmin = "repair admin",
-  repairMember = "repair member",
 }
 
 export type EventActionProps = {
@@ -110,7 +105,7 @@ export const EventActionCommit = (props: EventActionProps) => {
           Authorization: `Bearer ${props.identityContext.token}`,
         },
         path: {
-          EventId: props.event.eventId,
+          EventId: String(props.event.eventId),
         },
       },
       body: {
@@ -160,7 +155,7 @@ export const EventActionAlterCommit = (props: EventActionProps) => {
           Authorization: `Bearer ${props.identityContext.token}`,
         },
         path: {
-          EventId: props.event.eventId,
+          EventId: String(props.event.eventId),
         },
       },
       body: {
@@ -200,7 +195,6 @@ export type EventAction = {
   jsxHandler: JsxHandler
 }
 export const getAvailableEventActions = (event: PublicEvent, identityContext: IdentityContext) => {
-  console.log("getting event actions", event, identityContext)
   const actions: EventAction[] = []
 
   const makeCommonJsxHandler = (action: Omit<EventAction, "jsxHandler">) => {
@@ -220,7 +214,7 @@ export const getAvailableEventActions = (event: PublicEvent, identityContext: Id
         <div className="flex flex-col">
           <Button
             isLoading={props.isLoading === action.action}
-            isDisabled={props.isLoading}
+            isDisabled={!!props.isLoading}
             color={action.color || "default"}
             variant={action.variant || "flat"}
             onPress={() => onAction(action)}
@@ -232,7 +226,7 @@ export const getAvailableEventActions = (event: PublicEvent, identityContext: Id
     }
   }
 
-  if (event.status == EventStatus.open) {
+  if (event.availableActions.includes("accept")) {
     actions.push({
       action: "accept",
       jsxHandler: makeCommonJsxHandler({
@@ -247,7 +241,7 @@ export const getAvailableEventActions = (event: PublicEvent, identityContext: Id
                 Authorization: `Bearer ${identityContext.token}`,
               },
               path: {
-                EventId: event.eventId,
+                EventId: String(event.eventId),
               },
             },
           })
@@ -256,7 +250,7 @@ export const getAvailableEventActions = (event: PublicEvent, identityContext: Id
       }),
     })
   }
-  else if (event.status == EventStatus.accepted && event.member?.memberId == identityContext.member.memberId) {
+  else if (event.availableActions.includes("commit")) {
     actions.push({
       action: "commit",
       jsxHandler: EventActionCommit,
@@ -273,7 +267,7 @@ export const getAvailableEventActions = (event: PublicEvent, identityContext: Id
                 Authorization: `Bearer ${identityContext.token}`,
               },
               path: {
-                EventId: event.eventId,
+                EventId: String(event.eventId),
               },
             },
           })
@@ -283,13 +277,13 @@ export const getAvailableEventActions = (event: PublicEvent, identityContext: Id
     })
   }
   else if (event.status == EventStatus.committed) {
-    if (event.member?.memberId == identityContext.member.memberId) {
+    if (event.availableActions.includes("alterCommit")) {
       actions.push({
         action: "alterCommit",
         jsxHandler: EventActionAlterCommit,
       })
     }
-    if (identityContext.userInfo.roles.find(role => role.toLocaleLowerCase() == RepairRole.repairAdmin)) {
+    if (event.availableActions.includes("close")) {
       actions.push({
         action: "close",
         jsxHandler: makeCommonJsxHandler({
@@ -303,7 +297,7 @@ export const getAvailableEventActions = (event: PublicEvent, identityContext: Id
                   Authorization: `Bearer ${identityContext.token}`,
                 },
                 path: {
-                  EventId: event.eventId,
+                  EventId: String(event.eventId),
                 },
               },
             })
@@ -324,7 +318,7 @@ export const getAvailableEventActions = (event: PublicEvent, identityContext: Id
                   Authorization: `Bearer ${identityContext.token}`,
                 },
                 path: {
-                  EventId: event.eventId,
+                  EventId: String(event.eventId),
                 },
               },
             })

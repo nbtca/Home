@@ -6,7 +6,7 @@ import RepairHistoryCard from "./RepairHistoryCard"
 import type { components } from "../../types/saturday"
 import { LogtoRequestError } from "@logto/browser"
 
-type PublicEvent = components["schemas"]["PublicEvent"]
+type RepairEvent = components["schemas"]["Event"]
 
 interface UserRepairHistoryProps {
   onCreateNew: () => void
@@ -14,7 +14,7 @@ interface UserRepairHistoryProps {
 }
 
 export default function UserRepairHistory({ onCreateNew, onLogin }: UserRepairHistoryProps) {
-  const [events, setEvents] = useState<PublicEvent[]>([])
+  const [events, setEvents] = useState<RepairEvent[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string>("")
   const [currentPage, setCurrentPage] = useState(1)
@@ -73,7 +73,7 @@ export default function UserRepairHistory({ onCreateNew, onLogin }: UserRepairHi
     fetchUserEvents(page)
   }
 
-  const handleViewDetail = (event: PublicEvent) => {
+  const handleViewDetail = (event: RepairEvent) => {
     window.location.href = `/repair/ticket-detail?eventId=${event.eventId}`
   }
 

@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from "react"
+import { forwardRef, useRef, useEffect, useImperativeHandle, useMemo, useState } from "react"
 import type { components } from "../../types/saturday"
 import { saturdayClient } from "../../utils/client"
 import { makeLogtoClient } from "../../utils/auth"
@@ -71,7 +71,7 @@ const filterEventLog = (event: PublicEvent) => {
   const filteredLogs: (EventLog & { actor?: PublicMember })[] = []
   // find the first log that action is "create"
   const createLog = eventLogs.find(log => log.action === "create")
-  filteredLogs.push(createLog)
+  if (createLog) filteredLogs.push(createLog)
   // find the first log that action is "cancel"
   const cancelLog = eventLogs.find(log => log.action === "cancel")
   if (cancelLog) {
@@ -83,7 +83,7 @@ const filterEventLog = (event: PublicEvent) => {
   if (acceptLog) {
     filteredLogs.push({
       ...acceptLog,
-      actor: event.member,
+      actor: event.assignee,
     })
   }
   // find the last log that action is "close"
@@ -106,80 +106,55 @@ const EventDetail = forwardRef<EventDetailRef, {
   action?: React.ReactNode
   children?: (event: PublicEvent) => React.ReactNode
   token?: string
-  currentMemberId?: string
-  isAdmin?: boolean
+  technicianView?: boolean
 }>((props, ref) => {
       const [event, setEvent] = useState<PublicEvent | undefined>()
-      const [eventWithContact, setEventWithContact] = useState<Event | undefined>()
-
-      const fetchAndSetEvent = async (eventId: number) => {
+      const [detail, setDetail] = useState<Event>()
+      const [contact, setContact] = useState<components["schemas"]["RepairContact"]>()
+      const generation = useRef(0)
+      const refresh = async () => {
+        const request = ++generation.current
+        setDetail(undefined)
+        setContact(undefined)
+        const id = props.eventId ?? new URLSearchParams(window.location.search).get("eventId")
+        if (!id) return
+        const token = props.token ? await makeLogtoClient().getAccessToken() : undefined
+        const path = { EventId: String(id) }
         const { data } = await saturdayClient.GET("/events/{EventId}", {
-          params: {
-            path: {
-              EventId: eventId,
-            },
-          },
+          params: { path },
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
         })
+        if (request !== generation.current) return
         setEvent(data)
+        if (!data || !token) return data
+        const params = { path, header: { Authorization: `Bearer ${token}` } }
+        if (data.availableActions.includes("viewDetail")) {
+          const response = props.technicianView
+            ? await saturdayClient.GET("/member/events/{EventId}", { params })
+            : await saturdayClient.GET("/client/events/{EventId}", { params })
+          if (request !== generation.current) return
+          setDetail(response.data)
+        }
+        if (data.availableActions.includes("viewContact")) {
+          const response = await saturdayClient.GET("/events/{EventId}/contact", { params })
+          if (request !== generation.current) return
+          setContact(response.data)
+        }
         return data
       }
 
-      const fetchContactInfo = async (eventId: number) => {
-        if (!props.token) return
-
-        try {
-          const params = {
-            header: {
-              Authorization: `Bearer ${await makeLogtoClient().getAccessToken()}`,
-            },
-            path: {
-              EventId: eventId,
-            },
-          }
-          const { data } = props.currentMemberId
-            ? await saturdayClient.GET("/member/events/{EventId}", { params })
-            : await saturdayClient.GET("/client/events/{EventId}", { params })
-          setEventWithContact(data)
-        }
-        catch (error) {
-          console.error("Failed to fetch contact info:", error)
-        }
-      }
-
-      const refresh = async () => {
-        const url = new URL(window.location.href)
-        const eventId = props.eventId ?? url.searchParams.get("eventId")
-        console.log("refresh eventId", eventId)
-        if (eventId) {
-          const event = await fetchAndSetEvent(eventId as unknown as number)
-
-          const hasAccepted = event?.status === EventStatus.accepted
-            || event?.status === EventStatus.committed
-            || event?.status === EventStatus.closed
-          const isAssignee = props.currentMemberId && event?.member?.memberId === props.currentMemberId
-          if (event && props.token && (props.isAdmin || !props.currentMemberId || (isAssignee && hasAccepted))) {
-            await fetchContactInfo(eventId as unknown as number)
-          }
-          else {
-            setEventWithContact(undefined)
-          }
-
-          return event
-        }
-      }
-
-      const canUpload = !!eventWithContact
-        && (eventWithContact.status === EventStatus.accepted || eventWithContact.status === EventStatus.committed)
-        && (!!props.isAdmin || (!!props.currentMemberId && eventWithContact.memberId === props.currentMemberId))
-
+      const canUpload = !!props.technicianView && !!event?.availableActions.includes("managePhotos")
       const repairDescription = useMemo(() => {
-        return event?.logs.findLast(v => v.action == "commit" || v.action == "alterCommit")?.description
-      }, [event])
+        return detail?.logs?.findLast(v => v.action === "commit" || v.action === "alterCommit")?.description
+      }, [detail])
 
-      // 初次加载
       useEffect(() => {
-        refresh()
-      }, [])
+        setEvent(undefined)
+        void refresh()
+        return () => {
+          generation.current++
+        }
+      }, [props.eventId, props.token, props.technicianView])
 
       // 暴露给父组件的方法
       useImperativeHandle(ref, () => ({
@@ -220,25 +195,12 @@ const EventDetail = forwardRef<EventDetailRef, {
                   >
                   </Input>
                   {
-                    eventWithContact?.phone && (
+                    contact?.value && (
                       <Input
-                        label="联系电话"
-                        type="text"
-                        value={eventWithContact.phone || ""}
+                        label={contact.channel === "qq" ? "QQ" : "联系电话"}
+                        value={contact.value}
                         readOnly
-                      >
-                      </Input>
-                    )
-                  }
-                  {
-                    eventWithContact?.qq && (
-                      <Input
-                        label="QQ"
-                        type="text"
-                        value={eventWithContact.qq || ""}
-                        readOnly
-                      >
-                      </Input>
+                      />
                     )
                   }
                   {
@@ -254,13 +216,13 @@ const EventDetail = forwardRef<EventDetailRef, {
                       : <></>
                   }
                   {
-                    eventWithContact && (canUpload || !!eventWithContact.photos?.length) && (
+                    detail && (canUpload || !!detail.photos?.length) && (
                       <EventPhotos
-                        photos={eventWithContact.photos ?? []}
-                        eventId={eventWithContact.eventId}
+                        photos={detail.photos ?? []}
+                        eventId={detail.eventId}
                         canUpload={canUpload}
-                        onChanged={setEventWithContact}
-                        onExpired={() => fetchContactInfo(eventWithContact.eventId)}
+                        onChanged={setDetail}
+                        onExpired={refresh}
                       />
                     )
                   }

@@ -40,17 +40,17 @@ form.addEventListener("submit", async (event) => {
   if (submit.disabled) return
   const fields = new FormData(form)
   const field = (name: string) => String(fields.get(name) ?? "").trim()
-  const memberId = field("memberId")
+  const studentId = field("studentId")
   submit.disabled = true
   try {
     const token = await client.getAccessToken()
-    const response = await fetch(saturdayApiBaseUrl + "/member-invitations/accept/" + encodeURIComponent(memberId), {
+    const response = await fetch(saturdayApiBaseUrl + "/member-invitations/accept", {
       method: "PUT",
       headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-      body: JSON.stringify({ invitation, name: field("name"), section: field("section") }),
+      body: JSON.stringify({ invitation, studentId, name: field("name"), section: field("section") }),
     })
-    const result = await response.json()
-    if (!response.ok || result !== memberId) {
+    if (response.status !== 204) {
+      const result = await response.json().catch(() => undefined)
       status.textContent = result?.detail || "未能确认开通结果，请重试。"
       return
     }

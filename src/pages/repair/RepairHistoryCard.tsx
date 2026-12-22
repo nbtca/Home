@@ -3,11 +3,11 @@ import { EventStatusChip } from "./EventDetail"
 import dayjs from "dayjs"
 import type { components } from "../../types/saturday"
 
-type PublicEvent = components["schemas"]["PublicEvent"]
+type RepairEvent = components["schemas"]["Event"]
 
 interface RepairHistoryCardProps {
-  event: PublicEvent
-  onViewDetail: (event: PublicEvent) => void
+  event: RepairEvent
+  onViewDetail: (event: RepairEvent) => void
 }
 
 export default function RepairHistoryCard({ event, onViewDetail }: RepairHistoryCardProps) {
