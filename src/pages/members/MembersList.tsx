@@ -16,7 +16,7 @@ export default function MembersList() {
       setLoading(true)
       const rows: PublicMember[] = []
       const limit = 100
-      const more = true
+      let more = true
       while (more) {
         const { data, error: apiError } = await saturdayClient.GET("/members", { params: { query: { limit, offset: rows.length } } })
         if (apiError || !data) {
@@ -24,6 +24,7 @@ export default function MembersList() {
           return
         }
         rows.push(...data)
+        more = data.length === limit
       }
       setMembers(rows)
     }
