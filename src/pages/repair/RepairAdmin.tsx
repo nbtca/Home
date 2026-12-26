@@ -34,7 +34,7 @@ import { EventStatus, UserEventStatus, type RepairEvent } from "../../types/even
 import { makeLogtoClient } from "../../utils/auth"
 import type { PublicMember } from "../../store/member"
 import type { UserInfoResponse } from "@logto/browser"
-import { getAvailableEventActions, type EventAction, type IdentityContext } from "./EventAction"
+import { getAvailableEventActions, type IdentityContext } from "./EventAction"
 import { ExportExcelModal } from "./ExportEventDialog"
 import ProvisionMember from "./ProvisionMember"
 import NotificationPreferences from "./NotificationPreferences"
@@ -112,7 +112,7 @@ function MemberFilter(props: {
   value: string
   onValueChange: (value: string) => void
 }) {
-  const selected = props.members.find(m => m.memberId === props.value)
+  const selected = props.members.find(m => m.userId === props.value)
   return (
     <Popover placement="bottom">
       <PopoverTrigger>
@@ -132,7 +132,7 @@ function MemberFilter(props: {
             onSelectionChange={key => props.onValueChange(key ? String(key) : "")}
           >
             {member => (
-              <AutocompleteItem key={member.memberId} textValue={member.alias}>
+              <AutocompleteItem key={member.userId} textValue={member.alias}>
                 {member.alias}
               </AutocompleteItem>
             )}
@@ -163,23 +163,9 @@ function TicketDetailDrawer(props: {
 
   const eventDetailRef = useRef<EventDetailRef>(null)
 
-  const [availableActions, setAvailableActions] = useState<EventAction[]>([])
-
-  useEffect(() => {
-    if (!props.event || !props.identity?.member || !props.identity?.userInfo?.roles) {
-      return
-    }
-    setAvailableActions(getAvailableEventActions(props.event, props.identity))
-  }, [props.event, props.identity])
-
   const onEventUpdated = async (event: RepairEvent) => {
     props.onEventUpdated(event)
-    const res = await eventDetailRef.current?.refresh()
-    console.log("onEventUpdated", res)
-    if (!res || !props.identity?.member || !props.identity?.userInfo?.roles) {
-      return
-    }
-    setAvailableActions(getAvailableEventActions(res, props.identity))
+    await eventDetailRef.current?.refresh()
   }
 
   return (
@@ -194,14 +180,13 @@ function TicketDetailDrawer(props: {
             ref={eventDetailRef}
             eventId={props.event?.eventId}
             token={props.identity?.token}
-            currentMemberId={props.identity?.member?.memberId}
-            isAdmin={props.identity?.userInfo?.roles?.some(role => role.toLowerCase() === "repair admin")}
+            technicianView
           >
             {
               event => (
                 <div className="mb-8 sm:mb-12 flex flex-col gap-3 sm:gap-2">
                   {
-                    availableActions?.map((action) => {
+                    getAvailableEventActions(event, props.identity).map((action) => {
                       return (
                         <action.jsxHandler
                           key={action.action}
@@ -260,11 +245,11 @@ export default function App() {
   const rowsPerPage = 10
   const [totalCount, setTotalCount] = useState(0)
   const [statusFilter, setStatusFilter] = useState<string[]>(getInitialStatusFilter())
-  const [memberFilter, setMemberFilter] = useState(() => new URLSearchParams(window.location.search).get("member") ?? "")
+  const [memberFilter, setMemberFilter] = useState(() => new URLSearchParams(window.location.search).get("assignee") ?? "")
   const [members, setMembers] = useState<PublicMember[]>([])
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
   const [userInfo, setUserInfo] = useState<UserInfoResponse>()
-  const [currentMember, setCurrentMember] = useState<PublicMember>()
+  const [currentMember, setCurrentMember] = useState<components["schemas"]["Member"]>()
   const [token, setToken] = useState<string>()
   const [errorMessage, setErrorMessage] = useState<string>("")
 
@@ -300,10 +285,13 @@ export default function App() {
         return
       }
       setCurrentMember(data)
+      const directory = await saturdayClient.GET("/members", {
+        headers: { Authorization: `Bearer ${token}` },
+        params: { query: { offset: 0, limit: 500 } },
+      })
+      setMembers((directory.data ?? []).filter(m => m.alias))
     }
     check()
-    saturdayClient.GET("/members", { params: { query: { offset: 0, limit: 500 } } })
-      .then(({ data }) => setMembers((data ?? []).filter(m => m.alias)))
   }, [])
 
   // Handle eventid query parameter to auto-open event detail
@@ -316,10 +304,11 @@ export default function App() {
 
       if (eventId) {
         try {
-          const { data, error } = await saturdayClient.GET("/events/{eventId}", {
+          const { data, error } = await saturdayClient.GET("/events/{EventId}", {
+            headers: { Authorization: `Bearer ${token}` },
             params: {
               path: {
-                eventId: eventId,
+                EventId: String(eventId),
               },
             },
           })
@@ -347,13 +336,14 @@ export default function App() {
       setIsLoading(true)
       const offset = (page - 1) * rowsPerPage
       const { data, response } = await saturdayClient.GET("/events", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
         params: {
           query: {
             order: "DESC",
             offset: offset,
             limit: rowsPerPage,
             status: statusFilter.length > 0 ? statusFilter : null,
-            memberId: memberFilter || undefined,
+            assigneeId: memberFilter || undefined,
           },
         },
       })
@@ -407,11 +397,12 @@ export default function App() {
       params.delete("status")
     }
     if (memberFilter) {
-      params.set("member", memberFilter)
+      params.set("assignee", memberFilter)
     }
     else {
-      params.delete("member")
+      params.delete("assignee")
     }
+    params.delete("member")
     const newUrl = `${window.location.pathname}?${params.toString()}`
     window.history.replaceState({}, "", newUrl)
   }, [page, statusFilter, memberFilter])
@@ -423,7 +414,7 @@ export default function App() {
 
   useEffect(() => {
     list.reload()
-  }, [page])
+  }, [page, token])
 
   const columns: {
     key: string
@@ -448,7 +439,7 @@ export default function App() {
       label: "工作量",
     },
     {
-      key: "memberId",
+      key: "assigneeId",
       label: "处理人",
       content: (
         <div className="flex items-center gap-2">
@@ -484,7 +475,8 @@ export default function App() {
 
     // Update URL with eventid
     const params = new URLSearchParams(window.location.search)
-    params.set("eventid", event.eventId)
+    params.set("eventid", String(event.eventId))
+    params.delete("member")
     const newUrl = `${window.location.pathname}?${params.toString()}`
     window.history.replaceState({}, "", newUrl)
   }
@@ -496,6 +488,7 @@ export default function App() {
     if (!isOpen) {
       const params = new URLSearchParams(window.location.search)
       params.delete("eventid")
+      params.delete("member")
       const newUrl = `${window.location.pathname}?${params.toString()}`
       window.history.replaceState({}, "", newUrl)
     }
@@ -534,10 +527,10 @@ export default function App() {
           )}
 
         </div>
-        {event.member && (
+        {event.assignee && (
           <div className="flex items-center gap-2 ">
             <User
-              avatarProps={{ radius: "full", src: event.member.avatar, size: "sm" }}
+              avatarProps={{ radius: "full", src: event.assignee.avatar, size: "sm" }}
               name=""
               classNames={{
                 base: "justify-start",
@@ -561,16 +554,15 @@ export default function App() {
             {cellValue}
           </div>
         )
-      case "memberId":
+      case "assigneeId":
         return (
-          event.member
+          event.assignee
             ? (
                 <User
-                  avatarProps={{ radius: "full", src: event.member.avatar, size: "sm" }}
-                  name={event.member.alias}
-                  description={event.member.memberId}
+                  avatarProps={{ radius: "full", src: event.assignee.avatar, size: "sm" }}
+                  name={event.assignee.alias}
                 >
-                  {event.member.alias}
+                  {event.assignee.alias}
                 </User>
               )
             : <></>

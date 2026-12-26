@@ -14,17 +14,19 @@ export default function MembersList() {
   const fetchMembers = async () => {
     try {
       setLoading(true)
-      const { data, error: apiError } = await saturdayClient.GET("/members", { params: {} })
-
-      if (apiError) {
-        setError("Failed to fetch members")
-        console.error("Error fetching members:", apiError)
-        return
+      const rows: PublicMember[] = []
+      const limit = 100
+      let more = true
+      while (more) {
+        const { data, error: apiError } = await saturdayClient.GET("/members", { params: { query: { limit, offset: rows.length } } })
+        if (apiError || !data) {
+          setError("Failed to fetch members")
+          return
+        }
+        rows.push(...data)
+        more = data.length === limit
       }
-
-      if (data) {
-        setMembers(data)
-      }
+      setMembers(rows)
     }
     catch (error) {
       setError("Failed to fetch members")
@@ -38,14 +40,9 @@ export default function MembersList() {
   // Group members by year
   const getMemberGroupByYear = (): Record<string, PublicMember[]> => {
     return members
-      // Filter out test members
-      .filter(
-        member =>
-          member.memberId != "0000000000" && member.memberId != "2333333333",
-      )
       .reduce(
         (acc, cur) => {
-          const year = parseInt("20" + cur.memberId.slice(1, 3))
+          const year = cur.joinYear ?? "其他"
           if (!acc[year]) {
             acc[year] = []
           }
@@ -77,13 +74,13 @@ export default function MembersList() {
   return (
     <div>
       {Object.keys(memberGroupByYear)
-        .sort((a, b) => parseInt(b) - parseInt(a))
+        .sort((a, b) => (Number(b) || 0) - (Number(a) || 0))
         .map(year => (
           <div key={year} className="py-4 first:pt-2">
             <div className="text-lg lg:text-2xl font-bold pb-2">{year}</div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-8">
               {memberGroupByYear[year].map(member => (
-                <MemberCard key={member.memberId} member={member} />
+                <MemberCard key={member.userId} member={member} />
               ))}
             </div>
           </div>
@@ -100,12 +97,7 @@ function MemberCard({ member }: MemberCardProps) {
   const avatar = member.avatar
 
   return (
-    <a
-      href={member.link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="no-link-color"
-    >
+    <article>
       <div className="flex flex-col gap-2 w-full">
         <div className="w-full rounded-lg overflow-hidden">
           <div className="w-full aspect-square overflow-hidden flex items-center justify-center bg-gradient-to-b from-gray-300/70">
@@ -128,9 +120,9 @@ function MemberCard({ member }: MemberCardProps) {
         </div>
         <div className="h-16">
           <div className="text-lg">{member.alias}</div>
-          <div className="text-sm mt-0.5">{member.profile}</div>
+          <div className="text-sm mt-0.5">{member.bio}</div>
         </div>
       </div>
-    </a>
+    </article>
   )
 }

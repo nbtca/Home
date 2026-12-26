@@ -65,7 +65,7 @@ export default function EventPhotos(props: {
       }
       const { data, error, response } = await saturdayClient.POST("/member/events/{EventId}/photos", {
         params: {
-          path: { EventId: props.eventId },
+          path: { EventId: String(props.eventId) },
           header: { Authorization: `Bearer ${await makeLogtoClient().getAccessToken()}` },
         },
         body: { photos: [] },
@@ -97,7 +97,7 @@ export default function EventPhotos(props: {
     try {
       const { data, error, response } = await saturdayClient.DELETE("/member/events/{EventId}/photos/{PhotoId}", {
         params: {
-          path: { EventId: props.eventId, PhotoId: photoId },
+          path: { EventId: String(props.eventId), PhotoId: photoId },
           header: { Authorization: `Bearer ${await makeLogtoClient().getAccessToken()}` },
         },
       })

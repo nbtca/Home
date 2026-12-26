@@ -9,12 +9,12 @@ import type { components } from "../../types/saturday"
 // eslint-disable-next-line @cspell/spellchecker
 import hayasaka from "../_assets/hayasaka.jpg"
 
-type PublicEvent = components["schemas"]["PublicEvent"]
+type RepairEvent = components["schemas"]["Event"]
 
 export default function RepairLandingSection() {
   const [userInfo, setUserInfo] = useState<UserInfoResponse | null>(null)
-  const [recentEvents, setRecentEvents] = useState<PublicEvent[]>([])
-  const [selectedEvent, setSelectedEvent] = useState<PublicEvent | null>(null)
+  const [recentEvents, setRecentEvents] = useState<RepairEvent[]>([])
+  const [selectedEvent, setSelectedEvent] = useState<RepairEvent | null>(null)
   const [isEditOpen, setIsEditOpen] = useState(false)
 
   useEffect(() => {
@@ -54,7 +54,7 @@ export default function RepairLandingSection() {
 
       if (data) {
         // Filter for unfinished events and take only the first 3
-        const unfinishedEvents = (data as unknown as PublicEvent[]).slice(0, 3)
+        const unfinishedEvents = data.slice(0, 3)
         setRecentEvents(unfinishedEvents)
       }
     }
@@ -75,7 +75,7 @@ export default function RepairLandingSection() {
     window.location.href = createRepairPath
   }
 
-  const handleViewDetail = (event: PublicEvent) => {
+  const handleViewDetail = (event: RepairEvent) => {
     window.location.href = `/repair/ticket-detail?eventId=${event.eventId}`
   }
 

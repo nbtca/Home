@@ -37,7 +37,7 @@ export default defineConfig({
           rewrite: (path) => path.replace(/^\/active/, ""),
         },
         "/saturday": {
-          target: "http://localhost:4000",
+          target: process.env.SATURDAY_DEV_ORIGIN || "http://localhost:4000",
           rewrite: (path) => path.replace(/^\/saturday/, ""),
         },
       },

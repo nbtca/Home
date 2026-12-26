@@ -83,7 +83,7 @@ export default function TicketDetail() {
       await saturdayClient.DELETE("/client/events/{EventId}", {
         params: {
           path: {
-            EventId: event.eventId,
+            EventId: String(event.eventId),
           },
         },
         headers: {
@@ -143,7 +143,7 @@ export default function TicketDetail() {
               setEvent(eventData)
             }
 
-            const canModify = eventData.status !== "closed" && eventData.status !== "cancelled"
+            const canModify = eventData.availableActions.includes("update")
 
             return (
               <div className="mt-6 flex flex-col gap-4">

@@ -10,7 +10,7 @@ type UpdateClientEventInputBody = components["schemas"]["UpdateClientEventInputB
 interface EditRepairModalProps {
   isOpen: boolean
   onClose: () => void
-  event: PublicEvent
+  event: Pick<PublicEvent, "model" | "problem" | "eventId">
   onSaved: () => void
 }
 
@@ -28,8 +28,8 @@ export default function EditRepairModal({ isOpen, onClose, event, onSaved }: Edi
       setFormData({
         problem: event.problem || "",
         model: event.model || "",
-        phone: event.phone || "",
-        qq: event.qq || "",
+        phone: "",
+        qq: "",
       })
     }
   }, [event])
@@ -44,7 +44,7 @@ export default function EditRepairModal({ isOpen, onClose, event, onSaved }: Edi
       const { error } = await saturdayClient.PATCH("/client/events/{EventId}", {
         params: {
           path: {
-            EventId: event.eventId,
+            EventId: String(event.eventId),
           },
         },
         headers: {
@@ -100,8 +100,7 @@ export default function EditRepairModal({ isOpen, onClose, event, onSaved }: Edi
 
               <Input
                 label="电话号码"
-                placeholder="必填"
-                isRequired
+                placeholder="留空保留原号码"
                 type="tel"
                 maxLength={11}
                 value={formData.phone}
@@ -110,7 +109,7 @@ export default function EditRepairModal({ isOpen, onClose, event, onSaved }: Edi
 
               <Input
                 label="QQ号码"
-                placeholder="你的QQ号"
+                placeholder="留空保留原号码"
                 value={formData.qq || ""}
                 onChange={e => setFormData({ ...formData, qq: e.target.value })}
               />
