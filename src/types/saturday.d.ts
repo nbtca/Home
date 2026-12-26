@@ -560,7 +560,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/AcceptInvitationInputBody.json
+             * @example https://api.nbtca.space/v3/schemas/AcceptInvitationInputBody.json
              */
       readonly $schema?: string
       invitation: string
@@ -572,7 +572,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/ActivateMemberRequest.json
+             * @example https://api.nbtca.space/v3/schemas/ActivateMemberRequest.json
              */
       readonly $schema?: string
       alias?: string
@@ -584,7 +584,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/AlterCommitEventInputBody.json
+             * @example https://api.nbtca.space/v3/schemas/AlterCommitEventInputBody.json
              */
       readonly $schema?: string
       content: string
@@ -594,7 +594,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/ClientTokenResponse.json
+             * @example https://api.nbtca.space/v3/schemas/ClientTokenResponse.json
              */
       readonly $schema?: string
       gmtCreate: string
@@ -606,7 +606,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/CommitEventInputBody.json
+             * @example https://api.nbtca.space/v3/schemas/CommitEventInputBody.json
              */
       readonly $schema?: string
       content: string
@@ -616,7 +616,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/Create-token-via-wechatRequest.json
+             * @example https://api.nbtca.space/v3/schemas/Create-token-via-wechatRequest.json
              */
       readonly $schema?: string
       code: string
@@ -625,7 +625,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/CreateClientEventInputBody.json
+             * @example https://api.nbtca.space/v3/schemas/CreateClientEventInputBody.json
              */
       readonly $schema?: string
       contactPreference?: string
@@ -638,7 +638,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/CreateMemberRequest.json
+             * @example https://api.nbtca.space/v3/schemas/CreateMemberRequest.json
              */
       readonly $schema?: string
       name: string
@@ -653,7 +653,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/CreateMemberTokenResponse.json
+             * @example https://api.nbtca.space/v3/schemas/CreateMemberTokenResponse.json
              */
       readonly $schema?: string
       alias: string
@@ -688,7 +688,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/ErrorModel.json
+             * @example https://api.nbtca.space/v3/schemas/ErrorModel.json
              */
       readonly $schema?: string
       /**
@@ -727,7 +727,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/Event.json
+             * @example https://api.nbtca.space/v3/schemas/Event.json
              */
       readonly $schema?: string
       assignee: components["schemas"]["PublicMember"]
@@ -766,7 +766,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/InviteMemberInputBody.json
+             * @example https://api.nbtca.space/v3/schemas/InviteMemberInputBody.json
              */
       readonly $schema?: string
       /** Format: email */
@@ -780,7 +780,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/Member.json
+             * @example https://api.nbtca.space/v3/schemas/Member.json
              */
       readonly $schema?: string
       alias: string
@@ -821,7 +821,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/PingResponse.json
+             * @example https://api.nbtca.space/v3/schemas/PingResponse.json
              */
       readonly $schema?: string
       /**
@@ -834,7 +834,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/PublicEvent.json
+             * @example https://api.nbtca.space/v3/schemas/PublicEvent.json
              */
       readonly $schema?: string
       assignee: components["schemas"]["PublicMember"]
@@ -864,7 +864,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/PublicMember.json
+             * @example https://api.nbtca.space/v3/schemas/PublicMember.json
              */
       readonly $schema?: string
       alias: string
@@ -880,7 +880,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/RepairContact.json
+             * @example https://api.nbtca.space/v3/schemas/RepairContact.json
              */
       readonly $schema?: string
       channel: string
@@ -890,7 +890,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/UpdateClientEventInputBody.json
+             * @example https://api.nbtca.space/v3/schemas/UpdateClientEventInputBody.json
              */
       readonly $schema?: string
       contactPreference?: string
@@ -904,7 +904,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/UpdateMemberAvatarInputBody.json
+             * @example https://api.nbtca.space/v3/schemas/UpdateMemberAvatarInputBody.json
              */
       readonly $schema?: string
       /** @description Avatar URL */
@@ -914,7 +914,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/UpdateMemberBasicRequest.json
+             * @example https://api.nbtca.space/v3/schemas/UpdateMemberBasicRequest.json
              */
       readonly $schema?: string
       /** Format: int64 */
@@ -928,7 +928,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/UpdateMemberRequest.json
+             * @example https://api.nbtca.space/v3/schemas/UpdateMemberRequest.json
              */
       readonly $schema?: string
       phone?: string
@@ -940,7 +940,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/UpdateNotificationPreferencesInputBody.json
+             * @example https://api.nbtca.space/v3/schemas/UpdateNotificationPreferencesInputBody.json
              */
       readonly $schema?: string
       preferences: components["schemas"]["Item"][] | null
@@ -949,7 +949,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/User.json
+             * @example https://api.nbtca.space/v3/schemas/User.json
              */
       readonly $schema?: string
       alias: string
@@ -962,7 +962,7 @@ export interface components {
       /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://api.nbtca.space/schemas/UserChanges.json
+             * @example https://api.nbtca.space/v3/schemas/UserChanges.json
              */
       readonly $schema?: string
       alias?: string
